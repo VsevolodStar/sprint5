@@ -1,6 +1,7 @@
 package spentenergy
 
 import (
+	"errors"
 	"time"
 )
 
@@ -13,17 +14,65 @@ const (
 )
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	if steps <= 0 {
+		err := errors.New("steps less than 1 in WalkingSpentCalories()")
+		return 0.0, err
+	}
+
+	if weight <= 0 {
+		err := errors.New("weight less than 1 in WalkingSpentCalories()")
+		return 0.0, err
+	}
+
+	if height <= 0 {
+		err := errors.New("height less than 1 in WalkingSpentCalories(). Check if the tracker is attached to the squirrel")
+		return 0.0, err
+	}
+
+	if duration <= 0 {
+		err := errors.New("height less than 1 in WalkingSpentCalories()")
+		return 0.0, err
+	}
+
+	averageSpeed := MeanSpeed(steps, height, duration)
+	return (duration.Minutes() * weight * averageSpeed) / minInH * walkingCaloriesCoefficient, nil
+
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	// TODO: реализовать функцию
+	if steps <= 0 {
+		err := errors.New("steps less than 1 in RunningSpentCalories()")
+		return 0.0, err
+	}
+
+	if weight <= 0 {
+		err := errors.New("weight less than 1 in RunningSpentCalories()")
+		return 0.0, err
+	}
+
+	if height <= 0 {
+		err := errors.New("height less than 1 in RunningSpentCalories(). Check if the tracker is attached to the squirrel")
+		return 0.0, err
+	}
+
+	if duration <= 0 {
+		err := errors.New("height less than 1 in RunningSpentCalories()")
+		return 0.0, err
+	}
+
+	averageSpeed := MeanSpeed(steps, height, duration)
+	return (duration.Minutes() * weight * averageSpeed) / minInH, nil
 }
 
 func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
-	// TODO: реализовать функцию
+	if duration <= 0 {
+		return 0.0
+	}
+	dist := Distance(steps, height)
+	return dist / duration.Hours()
 }
 
 func Distance(steps int, height float64) float64 {
-	// TODO: реализовать функцию
+	stepLength := height * stepLengthCoefficient
+	return float64(steps) * stepLength / mInKm
 }
